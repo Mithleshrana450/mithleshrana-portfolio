@@ -1,252 +1,641 @@
-// ======================== PRELOADER & SPLIT TEXT INIT ========================
-(function() {
-    const counter = document.getElementById('preCount');
-    const line = document.getElementById('preLoaderLine');
-    const preloader = document.getElementById('preloader');
-    let count = 0;
+/* =========================================================
+   MITHLESH RANA — Cybersecurity Portfolio  (vanilla JS, no deps)
+   ========================================================= */
+(() => {
+    'use strict';
 
-    setTimeout(() => { line.classList.add('go'); }, 100);
+    const $ = (s, root = document) => root.querySelector(s);
+    const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const store = {
+        get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } }
+    };
 
-    const ticker = setInterval(() => {
-        count += Math.ceil(Math.random() * 12);
-        if (count >= 100) {
-            count = 100;
-            clearInterval(ticker);
-            counter.textContent = count;
-            setTimeout(() => {
-                preloader.classList.add('hidden');
-                startHeroAnimations();
-            }, 400);
+    /* ---------------- BOOT LOADER ---------------- */
+    const BOOT = [
+        ['[ boot ] initializing secure kernel', 'ok'],
+        ['[ net  ] establishing encrypted tunnel', 'ok'],
+        ['[ auth ] verifying operator: m.rana', 'ok'],
+        ['[ mod  ] loading arsenal modules (5)', 'ok'],
+        ['[ ui   ] rendering command center', 'ok']
+    ];
+
+    async function boot() {
+        const loader = $('#loader');
+        const log = $('#loaderLog');
+        const bar = $('#loaderBar');
+        const pct = $('#loaderPct');
+        let seen = false;
+        try { seen = sessionStorage.getItem('mr_booted') === '1'; } catch { /* ignore */ }
+        const step = (reduceMotion || seen) ? 40 : 230;
+
+        for (let i = 0; i < BOOT.length; i++) {
+            log.innerHTML += `${esc(BOOT[i][0])} ... <span class="ok">[${BOOT[i][1].toUpperCase()}]</span>\n`;
+            const p = Math.round(((i + 1) / BOOT.length) * 100);
+            bar.style.width = p + '%';
+            pct.textContent = p + '%';
+            await sleep(step);
         }
-        counter.textContent = count;
-    }, 50);
-})();
-
-// ======================== HERO TEXT SPLIT ========================
-function startHeroAnimations() {
-    const titleEl = document.getElementById('heroTitle');
-    const accentSpan = titleEl.querySelector('.text-accent');
-    const accentText = accentSpan ? accentSpan.outerHTML : '';
-    let rawText = titleEl.innerHTML.replace(/<span[^>]*>.*?<\/span>/g, '___ACCENT___');
-    
-    const words = rawText.trim().split(/\s+/);
-    titleEl.innerHTML = '';
-
-    words.forEach((word, i) => {
-        const outer = document.createElement('span');
-        outer.className = 'word-wrap';
-        
-        const inner = document.createElement('span');
-        inner.className = 'word';
-        inner.style.transitionDelay = `${0.05 + i * 0.09}s`;
-
-        if (word === '___ACCENT___') inner.innerHTML = accentText;
-        else inner.textContent = word;
-
-        outer.appendChild(inner);
-        titleEl.appendChild(outer);
-        titleEl.appendChild(document.createTextNode(' '));
-    });
-
-    requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            document.querySelectorAll('.word').forEach(w => w.classList.add('visible'));
-            ['heroGreeting','heroDesc','heroActions','heroStats'].forEach(id => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('visible');
-            });
-            const img = document.getElementById('heroImg');
-            if (img) img.classList.add('visible');
-            setTimeout(() => {
-                const tag = document.getElementById('heroTag');
-                if (tag) tag.classList.add('visible');
-            }, 500);
-        });
-    });
-
-    animateCounters();
-}
-
-// ======================== NUMBER COUNTERS ========================
-function animateCounters() {
-    document.querySelectorAll('.counter').forEach(counter => {
-        const target = parseInt(counter.dataset.target);
-        const duration = 1600;
-        const startTime = performance.now();
-        const easeOut = t => 1 - Math.pow(1 - t, 3);
-
-        function updateCounter(currentTime) {
-            const elapsed = currentTime - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            const value = Math.floor(easeOut(progress) * target);
-            counter.textContent = value;
-            if (progress < 1) requestAnimationFrame(updateCounter);
-            else counter.textContent = target;
-        }
-        setTimeout(() => requestAnimationFrame(updateCounter), 900);
-    });
-}
-
-// ======================== THEME TOGGLE ========================
-const themeToggleBtn = document.getElementById('themeToggle');
-const htmlElement = document.documentElement;
-const moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-const sunIcon = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-
-const savedTheme = localStorage.getItem('portfolioTheme');
-if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-    htmlElement.setAttribute('data-theme', 'dark');
-    document.getElementById('themeIcon').innerHTML = sunIcon;
-}
-
-themeToggleBtn.addEventListener('click', () => {
-    if (htmlElement.getAttribute('data-theme') === 'dark') {
-        htmlElement.setAttribute('data-theme', 'light');
-        document.getElementById('themeIcon').innerHTML = moonIcon;
-        localStorage.setItem('portfolioTheme', 'light');
-    } else {
-        htmlElement.setAttribute('data-theme', 'dark');
-        document.getElementById('themeIcon').innerHTML = sunIcon;
-        localStorage.setItem('portfolioTheme', 'dark');
+        await sleep(seen ? 50 : 250);
+        try { sessionStorage.setItem('mr_booted', '1'); } catch { /* ignore */ }
+        loader.classList.add('done');
+        document.body.classList.remove('is-loading');
+        startHero();
     }
-});
 
-// ======================== CUSTOM CURSOR & MAGNETIC BUTTONS ========================
-if (window.matchMedia("(pointer: fine)").matches) {
-    const dot = document.getElementById('cursorDot');
-    const ring = document.getElementById('cursorRing');
-    let ringX = 0, ringY = 0, dotX = 0, dotY = 0;
-
-    document.addEventListener('mousemove', e => {
-        dotX = e.clientX; dotY = e.clientY;
-        dot.style.left = dotX + 'px'; dot.style.top = dotY + 'px';
-    });
-
-    (function animateRing() {
-        ringX += (dotX - ringX) * 0.12; ringY += (dotY - ringY) * 0.12;
-        ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
-        requestAnimationFrame(animateRing);
-    })();
-
-    document.querySelectorAll('a, button, .bento-item, .tech-pill, .social-pill').forEach(el => {
-        el.addEventListener('mouseenter', () => { dot.classList.add('active'); ring.classList.add('active'); });
-        el.addEventListener('mouseleave', () => { dot.classList.remove('active'); ring.classList.remove('active'); });
-    });
-
-    // 3D Tilt
-    document.querySelectorAll('.project-visual').forEach(card => {
-        card.addEventListener('mousemove', e => {
-            const rect = card.getBoundingClientRect();
-            const x = (e.clientX - rect.left) / rect.width - 0.5;
-            const y = (e.clientY - rect.top) / rect.height - 0.5;
-            card.style.transform = `perspective(1000px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
-        });
-        card.addEventListener('mouseleave', () => {
-            card.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
-        });
-    });
-}
-
-// ======================== STICKY HEADER ========================
-const header = document.getElementById('header');
-window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 60);
-}, { passive: true });
-
-// ======================== SCROLL REVEAL ========================
-const revealObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const el = entry.target;
-        const delay = parseInt(el.dataset.delay || 0);
-        setTimeout(() => { el.classList.add('visible'); }, delay);
-        revealObserver.unobserve(el);
-    });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-document.querySelectorAll('.slide-up, .slide-left, .slide-right, .bento-item, .timeline-item').forEach(el => {
-    revealObserver.observe(el);
-});
-
-// Timeline Fill
-const timelineObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            document.getElementById('timelineFill').style.height = '100%';
+    /* ---------------- HERO ---------------- */
+    function startHero() {
+        $$('.hero .reveal').forEach((el, i) => setTimeout(() => el.classList.add('visible'), 80 * i));
+        typeRoles();
+        heroTerminal();
+        const name = $('.hero-name');
+        if (name && !reduceMotion) {
+            setTimeout(() => glitchOnce(name), 900);
+            setInterval(() => glitchOnce(name), 6500);
         }
-    });
-}, { threshold: 0.3 });
-const tlContainer = document.querySelector('.timeline-container');
-if (tlContainer) timelineObserver.observe(tlContainer);
+    }
 
-// ======================== MOBILE MENU ========================
-const mobileToggleBtn = document.getElementById('mobileToggle');
-const mobileMenuOverlay = document.getElementById('mobileMenu');
-const mobileLinks = document.querySelectorAll('.mobile-nav-link');
+    function glitchOnce(el) {
+        el.classList.add('glitching');
+        setTimeout(() => el.classList.remove('glitching'), 380);
+    }
 
-function toggleMobileMenu() {
-    mobileToggleBtn.classList.toggle('active');
-    mobileMenuOverlay.classList.toggle('active');
-    document.body.style.overflow = mobileMenuOverlay.classList.contains('active') ? 'hidden' : '';
-}
+    const ROLES = ['Ethical Hacker', 'Penetration Tester', 'Web App Security Learner', 'Vulnerability Assessor', 'Network Security Enthusiast', 'AI + Security Builder'];
 
-mobileToggleBtn.addEventListener('click', toggleMobileMenu);
-mobileLinks.forEach(link => link.addEventListener('click', () => {
-    if(mobileMenuOverlay.classList.contains('active')) toggleMobileMenu();
-}));
-
-// ======================== CONTACT FORM ========================
-const contactForm = document.getElementById('contactForm');
-const submitBtn = document.getElementById('submitBtn');
-const formStatus = document.getElementById('formStatus');
-
-contactForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    const originalContent = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<span>Sending...</span>';
-    submitBtn.style.opacity = '0.7';
-    submitBtn.style.pointerEvents = 'none';
-
-    const formData = new FormData(contactForm);
-    const object = Object.fromEntries(formData);
-    const json = JSON.stringify(object);
-
-    fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: json
-    })
-    .then(async (response) => {
-        if (response.status == 200) {
-            submitBtn.innerHTML = '<span>Sent!</span>';
-            submitBtn.style.background = '#16a34a'; 
-            submitBtn.style.borderColor = '#16a34a'; 
-            submitBtn.style.color = '#fff';
-            showToast("Message sent successfully!", "success");
-            contactForm.reset();
-        } else {
-            showToast("Something went wrong!", "error");
+    async function typeRoles() {
+        const el = $('#typedRole');
+        if (!el) return;
+        if (reduceMotion) { el.textContent = ROLES.join(' · '); return; }
+        let i = 0;
+        for (;;) {
+            const word = ROLES[i % ROLES.length];
+            for (let c = 1; c <= word.length; c++) { el.textContent = word.slice(0, c); await sleep(65); }
+            await sleep(1600);
+            for (let c = word.length; c >= 0; c--) { el.textContent = word.slice(0, c); await sleep(30); }
+            await sleep(300);
+            i++;
         }
-    })
-    .catch(error => {
-        showToast("Network Error!", "error");
-    })
-    .finally(() => {
-        setTimeout(() => {
-            submitBtn.innerHTML = originalContent;
-            submitBtn.style.background = ''; 
-            submitBtn.style.borderColor = ''; 
-            submitBtn.style.color = '';
-            submitBtn.style.opacity = '1';
-            submitBtn.style.pointerEvents = 'all';
-        }, 3000);
-    });
-});
+    }
 
-function showToast(msg, type) {
-    formStatus.textContent = msg;
-    formStatus.className = `form-popup show ${type}`;
-    setTimeout(() => { formStatus.classList.remove('show'); }, 4000);
-}
+    const HERO_TERM = [
+        ['cmd', 'whoami'], ['out', 'Mithlesh Rana'],
+        ['cmd', 'cat role.txt'], ['out', 'Ethical Hacker | Security Researcher'],
+        ['cmd', 'cat interests.txt'],
+        ['out', 'Penetration Testing'], ['out', 'Web Application Security'], ['out', 'Network Security'], ['out', 'AI + Cybersecurity']
+    ];
 
-document.getElementById('year').textContent = new Date().getFullYear();
+    async function heroTerminal() {
+        const el = $('#heroTerm');
+        if (!el) return;
+        if (reduceMotion) {
+            el.innerHTML = HERO_TERM.map(([t, s]) => t === 'cmd' ? `<span class="ps">$</span> ${esc(s)}` : `<span class="out">${esc(s)}</span>`).join('\n');
+            return;
+        }
+        el.innerHTML = '';
+        for (const [type, text] of HERO_TERM) {
+            if (type === 'cmd') {
+                const line = document.createElement('span');
+                line.innerHTML = '<span class="ps">$</span> ';
+                el.appendChild(line);
+                for (const ch of text) { line.append(ch); await sleep(45); }
+                el.append('\n');
+                await sleep(200);
+            } else {
+                const out = document.createElement('span');
+                out.className = 'out';
+                out.textContent = text;
+                el.append(out, '\n');
+                await sleep(110);
+            }
+        }
+        el.insertAdjacentHTML('beforeend', '<span class="ps">$</span> <span class="caret">█</span>');
+    }
+
+    // cycle "focus" in status panel
+    const FOCI = ['web app security', 'network scanning', 'OWASP Top 10', 'AI automation', 'vuln assessment'];
+    let focusIdx = 0;
+    setInterval(() => {
+        const f = $('#focusCycle');
+        if (f) { focusIdx = (focusIdx + 1) % FOCI.length; f.textContent = FOCI[focusIdx]; }
+    }, 3000);
+
+    /* ---------------- CLOCKS ---------------- */
+    const istFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
+    function tick() {
+        const d = new Date();
+        const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        const nav = $('#navClock'); if (nav) nav.textContent = t;
+        const panel = $('#panelClock'); if (panel) panel.textContent = t;
+        const ist = $('#istClock'); if (ist) ist.textContent = istFmt.format(d);
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    /* ---------------- PARTICLE NETWORK ---------------- */
+    function particles() {
+        const cv = $('#netCanvas');
+        if (!cv || reduceMotion) return;
+        const ctx = cv.getContext('2d');
+        let w, h, pts = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const mouse = { x: -9999, y: -9999 };
+        let running = true;
+
+        function resize() {
+            w = cv.width = innerWidth * dpr;
+            h = cv.height = innerHeight * dpr;
+            cv.style.width = innerWidth + 'px';
+            cv.style.height = innerHeight + 'px';
+            const count = Math.min(90, Math.floor((innerWidth * innerHeight) / 16000));
+            pts = Array.from({ length: count }, () => ({
+                x: Math.random() * w, y: Math.random() * h,
+                vx: (Math.random() - .5) * .35 * dpr, vy: (Math.random() - .5) * .35 * dpr,
+                red: Math.random() < .08
+            }));
+        }
+        resize();
+        addEventListener('resize', resize);
+        addEventListener('mousemove', e => { mouse.x = e.clientX * dpr; mouse.y = e.clientY * dpr; }, { passive: true });
+        document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(draw); });
+
+        const LINK = 130 * dpr;
+        function draw() {
+            if (!running) return;
+            ctx.clearRect(0, 0, w, h);
+            for (let i = 0; i < pts.length; i++) {
+                const p = pts[i];
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > w) p.vx *= -1;
+                if (p.y < 0 || p.y > h) p.vy *= -1;
+                // gentle mouse repel
+                const mdx = p.x - mouse.x, mdy = p.y - mouse.y, md = Math.hypot(mdx, mdy);
+                if (md < 120 * dpr) { p.x += mdx / md * .8; p.y += mdy / md * .8; }
+
+                for (let j = i + 1; j < pts.length; j++) {
+                    const q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+                    if (d < LINK * LINK) {
+                        ctx.strokeStyle = `rgba(0,255,136,${(1 - Math.sqrt(d) / LINK) * .22})`;
+                        ctx.lineWidth = dpr * .7;
+                        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+                    }
+                }
+                ctx.fillStyle = p.red ? 'rgba(255,59,92,.9)' : 'rgba(0,255,136,.75)';
+                ctx.fillRect(p.x - dpr, p.y - dpr, 2 * dpr, 2 * dpr);
+            }
+            requestAnimationFrame(draw);
+        }
+        requestAnimationFrame(draw);
+    }
+
+    /* ---------------- CURSOR ---------------- */
+    function cursor() {
+        if (!finePointer || reduceMotion) return;
+        const dot = $('#cursorDot'), ring = $('#cursorRing');
+        let x = -100, y = -100, rx = -100, ry = -100;
+        document.body.classList.add('has-cursor');
+        addEventListener('mousemove', e => {
+            x = e.clientX; y = e.clientY;
+            dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+        }, { passive: true });
+        (function loop() {
+            rx += (x - rx) * .18; ry += (y - ry) * .18;
+            ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+            requestAnimationFrame(loop);
+        })();
+        dot.style.left = dot.style.top = '0';
+        document.addEventListener('mouseover', e => {
+            document.body.classList.toggle('cursor-hover', !!e.target.closest('a, button, .chip, .skill-card, .project-card, input, textarea, .channel'));
+        });
+        document.addEventListener('mouseleave', () => { dot.style.opacity = ring.style.opacity = '0'; });
+        document.addEventListener('mouseenter', () => { dot.style.opacity = ring.style.opacity = ''; });
+    }
+
+    /* ---------------- HEADER / NAV ---------------- */
+    function nav() {
+        const header = $('#header');
+        const toggle = $('#menuToggle');
+        const links = $('#navLinks');
+        const toTop = $('#toTop');
+        const ring = $('#toTopRing');
+        const CIRC = 100.53;
+
+        function onScroll() {
+            const y = scrollY;
+            header.classList.toggle('scrolled', y > 40);
+            const max = document.documentElement.scrollHeight - innerHeight;
+            const p = max > 0 ? y / max : 0;
+            toTop.classList.toggle('show', y > innerHeight * .6);
+            ring.style.strokeDashoffset = CIRC * (1 - p);
+            timelineFill();
+        }
+        addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        toTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+
+        function setMenu(open) {
+            links.classList.toggle('open', open);
+            header.classList.toggle('menu-open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            document.body.style.overflow = open ? 'hidden' : '';
+        }
+        toggle.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+        $$('.nav-link').forEach(a => a.addEventListener('click', () => setMenu(false)));
+        addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { setMenu(false); toggle.focus(); } });
+        addEventListener('resize', () => { if (innerWidth > 900) setMenu(false); });
+
+        // active link
+        const map = new Map($$('.nav-link').map(a => [a.getAttribute('href').slice(1), a]));
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+                if (en.isIntersecting) {
+                    map.forEach(a => a.classList.remove('active'));
+                    const a = map.get(en.target.id);
+                    if (a) a.classList.add('active');
+                }
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        $$('main section[id]').forEach(s => io.observe(s));
+    }
+
+    /* ---------------- TIMELINE FILL ---------------- */
+    function timelineFill() {
+        const tl = $('#timeline'), fill = $('#timelineFill');
+        if (!tl || !fill) return;
+        const r = tl.getBoundingClientRect();
+        const start = innerHeight * .75;
+        const p = Math.min(1, Math.max(0, (start - r.top) / r.height));
+        fill.style.height = (p * 100) + '%';
+    }
+
+    /* ---------------- REVEAL ---------------- */
+    function reveal() {
+        const io = new IntersectionObserver(entries => {
+            entries.forEach(en => {
+                if (!en.isIntersecting) return;
+                const el = en.target;
+                el.classList.add('visible');
+                if (el.classList.contains('skill-card')) {
+                    $$('.skill-list li', el).forEach((li, i) => { li.style.transitionDelay = (i * 70) + 'ms'; });
+                }
+                if (el.classList.contains('project-card')) runExec(el);
+                io.unobserve(el);
+            });
+        }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+        $$('.reveal').forEach(el => { if (!el.closest('.hero')) io.observe(el); });
+    }
+
+    /* ---------------- SKILLS ---------------- */
+    function skills() {
+        const chips = $$('.skill-filter .chip');
+        chips.forEach(ch => ch.addEventListener('click', () => {
+            chips.forEach(c => { c.classList.toggle('active', c === ch); c.setAttribute('aria-selected', String(c === ch)); });
+            const f = ch.dataset.filter;
+            $$('.skill-card').forEach(card => {
+                const cat = card.dataset.cat;
+                const show = f === 'all' ? true : cat === f;
+                card.classList.toggle('hidden-card', !show);
+                if (show) card.classList.add('visible');
+            });
+        }));
+        $$('.skill-card').forEach(card => card.addEventListener('mousemove', e => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+        }));
+    }
+
+    /* ---------------- TILT ---------------- */
+    function tilt() {
+        if (!finePointer || reduceMotion) return;
+        $$('.tilt').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width - .5;
+                const y = (e.clientY - r.top) / r.height - .5;
+                card.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
+            });
+            card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+        });
+    }
+
+    /* ---------------- PROJECT EXEC ANIMATION ---------------- */
+    async function runExec(card) {
+        const pre = $('.project-exec', card);
+        if (!pre || pre.dataset.running === '1') return;
+        let lines;
+        try { lines = JSON.parse(pre.dataset.lines); } catch { return; }
+        pre.dataset.running = '1';
+        pre.innerHTML = '';
+        for (const line of lines) {
+            const span = document.createElement('span');
+            const isCmd = line.startsWith('$');
+            if (isCmd) span.className = 'cmd';
+            pre.append(span, '\n');
+            if (reduceMotion || !isCmd) { span.textContent = isCmd ? line : '  ' + line; await sleep(reduceMotion ? 0 : 120); }
+            else { for (const ch of line) { span.textContent += ch; await sleep(14); } await sleep(160); }
+        }
+        pre.dataset.running = '0';
+    }
+    function projects() {
+        $$('.project-card').forEach(card => card.addEventListener('mouseenter', () => {
+            if (card.classList.contains('visible')) runExec(card);
+        }));
+    }
+
+    /* ---------------- INTERACTIVE TERMINAL ---------------- */
+    function shell() {
+        const out = $('#shellOut'), form = $('#shellForm'), input = $('#shellIn');
+        if (!out) return;
+        const hist = [];
+        let hIdx = 0;
+        const link = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${esc(text || href)}</a>`;
+        const FILES = {
+            'about.md': 'Mithlesh Rana — BCA (Cyber Security) student, aspiring ethical hacker & penetration tester.\nInterests: vulnerability assessment, web security, networking, AI automation.\nBackground: 3+ years in data operations & office management.',
+            'role.txt': 'Ethical Hacker | Security Researcher',
+            'interests.txt': 'Penetration Testing\nWeb Application Security\nNetwork Security\nAI + Cybersecurity',
+            'motto.txt': '"Think Like an Attacker. Secure Like a Defender."'
+        };
+
+        const CMDS = {
+            help: () => [
+                'available commands:',
+                '  <span class="ps">whoami</span>       who is this?',
+                '  <span class="ps">about</span>        short bio',
+                '  <span class="ps">skills</span>       arsenal overview',
+                '  <span class="ps">projects</span>     featured work + links',
+                '  <span class="ps">experience</span>   work history',
+                '  <span class="ps">education</span>    academics',
+                '  <span class="ps">certs</span>        certifications status',
+                '  <span class="ps">contact</span>      ways to reach me',
+                '  <span class="ps">resume</span>       download resume',
+                '  <span class="ps">ls</span> / <span class="ps">cat</span> &lt;file&gt;  browse files',
+                '  <span class="ps">goto</span> &lt;section&gt; jump to a section',
+                '  <span class="ps">game</span>         play packet snake',
+                '  <span class="ps">date</span> · <span class="ps">echo</span> · <span class="ps">history</span> · <span class="ps">banner</span> · <span class="ps">clear</span>'
+            ].join('\n'),
+            whoami: () => 'Mithlesh Rana — Ethical Hacker | Penetration Tester (aspiring)\nBCA student · Surat, IN',
+            about: () => FILES['about.md'],
+            skills: () => [
+                '<span class="hl">[offensive]</span> Penetration Testing, Vulnerability Assessment, OWASP Top 10, Web App Security, Bug Bounty Research',
+                '<span class="hl">[network]</span>   Nmap, Wireshark, TCP/IP, Network Scanning, Network Analysis',
+                '<span class="hl">[tools]</span>     Kali Linux, Burp Suite, Metasploit, OWASP ZAP, Wireshark',
+                '<span class="hl">[code]</span>      Python, C, JavaScript, AI Automation',
+                '<span class="hl">[other]</span>     Git, GitHub, Docker, Linux, MySQL'
+            ].join('\n'),
+            projects: () => [
+                '01  AI-Powered Pentesting Agent  ' + link('https://github.com/Mithleshrana450/AI-Powered-Pentesting-Agent-', 'source'),
+                '02  Furniture Worlds             ' + link('https://www.furnitureworlds.in/', 'live'),
+                '03  Voice_Forge                  ' + link('https://voiceforge-sigma.vercel.app/', 'demo'),
+                'more → ' + link('https://github.com/MithleshRana450', 'github.com/MithleshRana450')
+            ].join('\n'),
+            experience: () => '2023 — now   Data Entry & Office Management Specialist @ Dutch Glass\n2022 — 2023  Junior Accountant @ Sarveshwar Fashion',
+            education: () => 'BCA — Cyber Security (pursuing, 2025 — 2028) · Parul University, Vadodara',
+            certs: () => [
+                'verified   Ethical Hacker — Cisco Networking Academy ' + link('https://www.credly.com/badges/782d2022-47cd-422e-acc9-fac6a9d0bb27', 'credly'),
+                'verified   Introduction to Cybersecurity — Cisco ' + link('https://www.credly.com/badges/08f1ceb9-0f3a-444c-9e3e-b6fab0020870', 'credly'),
+                'verified   Cybersecurity Fundamentals — IBM SkillsBuild ' + link('https://www.credly.com/badges/6ebf1b32-5748-4594-91f6-3a02d231b64e', 'credly'),
+                'verified   Introduction to Generative AI — Google Cloud / Simplilearn (Oct 2025)',
+                'active     Independent Security Research ' + link('https://github.com/Mithleshrana450/AI-Powered-Pentesting-Agent-', 'source'),
+                'active     TryHackMe (Top 45%) ' + link('https://tryhackme.com/p/mithleshrana451', 'profile'),
+                'active     Hack The Box (@mithleshrana450)',
+                'active     Google Bug Hunters (2 Awards)',
+                'active     HackerOne ' + link('https://hackerone.com/mithleshrana450', 'profile') + ' · Intigriti ' + link('https://app.intigriti.com/researcher/profile/mithleshrana450', 'profile')
+            ].join('\n'),
+            contact: () => [
+                'email     <a href="mailto:techmr236@gmail.com">techmr236@gmail.com</a>',
+                'linkedin  ' + link('https://www.linkedin.com/in/mithleshrana450/', 'linkedin.com/in/mithleshrana450'),
+                'github    ' + link('https://github.com/MithleshRana450', 'github.com/MithleshRana450'),
+                'or use the form → <span class="ps">goto contact</span>'
+            ].join('\n'),
+            socials: () => CMDS.contact(),
+            resume: () => { const a = document.createElement('a'); a.href = 'Mithlesh_Resume.pdf'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); return '[+] downloading Mithlesh_Resume.pdf ...'; },
+            ls: () => Object.keys(FILES).join('   ') + '   Mithlesh_Resume.pdf',
+            cat: (args) => {
+                const f = args[0];
+                if (!f) return 'usage: cat &lt;file&gt;';
+                if (f === 'Mithlesh_Resume.pdf') return 'binary file — try <span class="ps">resume</span>';
+                return FILES[f] ? esc(FILES[f]) : `cat: ${esc(f)}: No such file or directory`;
+            },
+            pwd: () => '/home/guest',
+            date: () => new Date().toString(),
+            echo: (args) => esc(args.join(' ')),
+            history: () => hist.map((h, i) => `${String(i + 1).padStart(3)}  ${esc(h)}`).join('\n') || '(empty)',
+            banner: () => '<span class="ps">  __  __ ____  \n |  \\/  |  _ \\ \n | |\\/| | |_) |\n | |  | |  _ < \n |_|  |_|_| \\_\\</span>\n  mithlesh rana // think like an attacker',
+            goto: (args) => {
+                const id = (args[0] || '').replace('#', '').toLowerCase();
+                const alias = { journey: 'experience', shell: 'terminal', play: 'game', home: 'home', top: 'home' };
+                const el = document.getElementById(alias[id] || id);
+                if (!id || !el) return 'usage: goto [about|skills|projects|journey|certs|game|contact|top]';
+                el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+                return `[+] navigating to #${esc(el.id)}`;
+            },
+            game: () => CMDS.goto(['game']),
+            sudo: () => '<span class="hl">guest is not in the sudoers file. This incident will be reported.</span> 😉',
+            nmap: () => '[!] active scanning is disabled in this sandbox. Only scan systems you are authorized to test.',
+            rm: () => '<span class="hl">nice try.</span> this filesystem is read-only.',
+            exit: () => 'there is no escape. (try <span class="ps">goto top</span>)',
+            clear: () => { out.innerHTML = ''; return null; }
+        };
+
+        function print(html, cls = '') {
+            const d = document.createElement('div');
+            d.className = 'line ' + cls;
+            d.innerHTML = html;
+            out.appendChild(d);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function run(raw) {
+            const cmdline = raw.trim();
+            print(`<span class="ps">guest@mr:~$</span> ${esc(cmdline)}`);
+            if (!cmdline) return;
+            hist.push(cmdline); hIdx = hist.length;
+            const [cmd, ...args] = cmdline.split(/\s+/);
+            const fn = CMDS[cmd.toLowerCase()];
+            if (!fn) { print(`command not found: ${esc(cmd)} — type <span class="ps">help</span>`, 'out'); return; }
+            const res = fn(args);
+            if (res) print(res, 'out');
+        }
+
+        print('Welcome to <span class="ps">MR-OS</span> sandbox shell. Type <span class="ps">help</span> to begin.', 'out');
+
+        form.addEventListener('submit', e => { e.preventDefault(); run(input.value); input.value = ''; });
+        input.addEventListener('keydown', e => {
+            if (e.key === 'ArrowUp') { if (hIdx > 0) { hIdx--; input.value = hist[hIdx]; } e.preventDefault(); }
+            else if (e.key === 'ArrowDown') { if (hIdx < hist.length - 1) { hIdx++; input.value = hist[hIdx]; } else { hIdx = hist.length; input.value = ''; } e.preventDefault(); }
+            else if (e.key === 'Tab') {
+                const v = input.value.trim().toLowerCase();
+                if (!v) return;
+                const m = Object.keys(CMDS).filter(c => c.startsWith(v));
+                if (m.length === 1) { input.value = m[0] + ' '; e.preventDefault(); }
+                else if (m.length > 1) { print(m.join('   '), 'out'); e.preventDefault(); }
+            } else if (e.key === 'l' && e.ctrlKey) { e.preventDefault(); CMDS.clear(); }
+        });
+        $('#shell').addEventListener('click', e => { if (!e.target.closest('a')) input.focus({ preventScroll: true }); });
+        $$('.shell-hints .chip').forEach(b => b.addEventListener('click', () => { run(b.dataset.cmd); input.focus({ preventScroll: true }); }));
+    }
+
+    /* ---------------- PACKET SNAKE ---------------- */
+    function snake() {
+        const cv = $('#snake');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        const N = 20, S = cv.width / N;
+        const overlay = $('#gameOverlay'), msg = $('#gameMsg'), startBtn = $('#gameStart');
+        const scoreEl = $('#gScore'), bestEl = $('#gBest');
+        let best = parseInt(store.get('mr_snake_best') || '0', 10) || 0;
+        bestEl.textContent = best;
+        let body, dir, next, food, score, timer = null, paused = false, alive = false;
+
+        function placeFood() {
+            do { food = { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
+            while (body.some(s => s.x === food.x && s.y === food.y));
+        }
+        function reset() {
+            body = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+            dir = { x: 1, y: 0 }; next = dir; score = 0; scoreEl.textContent = 0; placeFood();
+        }
+        function drawGrid() {
+            ctx.fillStyle = '#030504'; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.strokeStyle = 'rgba(0,255,136,.05)'; ctx.lineWidth = 1;
+            for (let i = 1; i < N; i++) {
+                ctx.beginPath(); ctx.moveTo(i * S, 0); ctx.lineTo(i * S, cv.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i * S); ctx.lineTo(cv.width, i * S); ctx.stroke();
+            }
+        }
+        function draw() {
+            drawGrid();
+            ctx.fillStyle = '#ff3b5c'; ctx.shadowColor = '#ff3b5c'; ctx.shadowBlur = 12;
+            ctx.fillRect(food.x * S + 4, food.y * S + 4, S - 8, S - 8);
+            ctx.shadowBlur = 0;
+            body.forEach((s, i) => {
+                ctx.fillStyle = i === 0 ? '#00ff88' : `rgba(0,${200 - Math.min(i * 4, 120)},${100 - Math.min(i * 2, 60)},1)`;
+                ctx.fillRect(s.x * S + 1, s.y * S + 1, S - 2, S - 2);
+            });
+        }
+        function step() {
+            if (paused) return;
+            dir = next;
+            const head = { x: body[0].x + dir.x, y: body[0].y + dir.y };
+            if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || body.some(s => s.x === head.x && s.y === head.y)) return over();
+            body.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score += 10; scoreEl.textContent = score; placeFood();
+                if (score > best) { best = score; bestEl.textContent = best; store.set('mr_snake_best', String(best)); }
+            } else body.pop();
+            draw();
+        }
+        function start() {
+            reset(); draw(); alive = true; paused = false;
+            overlay.classList.add('hidden');
+            clearInterval(timer); timer = setInterval(step, 110);
+        }
+        function over() {
+            clearInterval(timer); alive = false;
+            msg.textContent = `CONNECTION LOST · SCORE ${score}`;
+            startBtn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Retry';
+            overlay.classList.remove('hidden');
+        }
+        function turn(d) {
+            const m = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } }[d];
+            if (!m || !alive) return;
+            if (m.x === -dir.x && m.y === -dir.y) return;
+            next = m;
+        }
+        startBtn.addEventListener('click', start);
+        $$('.dpad button').forEach(b => b.addEventListener('click', () => { turn(b.dataset.dir); paused = false; }));
+
+        // keyboard only while game section is in view and focus not in a field
+        let inView = false;
+        new IntersectionObserver(([en]) => { inView = en.isIntersecting; if (!inView && alive) paused = true; }, { threshold: .4 }).observe($('.game-wrap'));
+        addEventListener('keydown', e => {
+            if (!alive || !inView || e.target.closest('input, textarea')) return;
+            const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' }[e.key];
+            if (k) { turn(k); paused = false; e.preventDefault(); }
+            if (e.key === ' ') { paused = !paused; e.preventDefault(); }
+        });
+        // swipe
+        let tx = 0, ty = 0;
+        cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+        cv.addEventListener('touchend', e => {
+            const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+            turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+            paused = false;
+        }, { passive: true });
+
+        reset(); draw();
+    }
+
+    /* ---------------- CONTACT FORM (Web3Forms) ---------------- */
+    function contact() {
+        const form = $('#contactForm');
+        if (!form) return;
+        const btn = $('#cfSubmit'), status = $('#cfStatus'), label = $('span', btn);
+        const setStatus = (text, cls) => { status.textContent = text; status.className = 'form-status mono ' + (cls || ''); };
+
+        function validate() {
+            let ok = true;
+            $$('.field', form).forEach(f => {
+                const el = $('input, textarea', f);
+                let valid = el.checkValidity();
+                if (el.required && !el.value.trim()) valid = false;
+                f.classList.toggle('invalid', !valid);
+                el.setAttribute('aria-invalid', String(!valid));
+                if (!valid && ok) { el.focus(); ok = false; }
+            });
+            return ok;
+        }
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            if (!validate()) { setStatus('[!] please fill in the required fields correctly.', 'err'); return; }
+            if (form.botcheck.checked) return; // bot
+
+            const data = Object.fromEntries(new FormData(form));
+            if (!data.subject) data.subject = 'New message from portfolio';
+            else data.subject = 'Portfolio: ' + data.subject;
+            delete data.botcheck;
+
+            btn.disabled = true; label.textContent = 'Encrypting & sending...';
+            setStatus('> opening secure channel...', '');
+            try {
+                const res = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const json = await res.json().catch(() => ({}));
+                if (res.ok && json.success !== false) {
+                    setStatus('[+] transmission received. I\'ll get back to you soon.', 'ok');
+                    form.reset();
+                } else {
+                    setStatus('[!] ' + (json.message || 'delivery failed') + ' — please email techmr236@gmail.com directly.', 'err');
+                }
+            } catch {
+                setStatus('[!] network error — please email techmr236@gmail.com directly.', 'err');
+            } finally {
+                btn.disabled = false; label.textContent = 'Send Message';
+            }
+        });
+        $$('input, textarea', form).forEach(el => el.addEventListener('input', () => el.closest('.field')?.classList.remove('invalid')));
+    }
+
+    /* ---------------- INIT ---------------- */
+    $('#year').textContent = new Date().getFullYear();
+    particles();
+    cursor();
+    nav();
+    reveal();
+    skills();
+    tilt();
+    projects();
+    shell();
+    snake();
+    contact();
+    boot();
+})();
