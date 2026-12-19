@@ -388,8 +388,9 @@
             ].join('\n'),
             projects: () => [
                 '01  AI-Powered Pentesting Agent  ' + link('https://github.com/Mithleshrana450/AI-Powered-Pentesting-Agent-', 'source'),
-                '02  Furniture Worlds             ' + link('https://www.furnitureworlds.in/', 'live'),
-                '03  Voice_Forge                  ' + link('https://voiceforge-sigma.vercel.app/', 'demo'),
+                '02  CyberGuard AI                ' + link('https://cyberguard-ai-steel.vercel.app', 'live') + ' · ' + link('https://github.com/Mithleshrana450/cyberguard-ai', 'source'),
+                '03  Furniture Worlds             ' + link('https://www.furnitureworlds.in/', 'live'),
+                '04  Voice_Forge                  ' + link('https://voiceforge-sigma.vercel.app/', 'demo'),
                 'more → ' + link('https://github.com/MithleshRana450', 'github.com/MithleshRana450')
             ].join('\n'),
             experience: () => '2023 — now   Data Entry & Office Management Specialist @ Dutch Glass\n2022 — 2023  Junior Accountant @ Sarveshwar Fashion',
