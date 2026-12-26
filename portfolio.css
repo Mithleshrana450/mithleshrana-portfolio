@@ -324,7 +324,7 @@ body.has-cursor.cursor-hover .cursor-ring {
 .about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 2rem; align-items: stretch; }
 .profile-card { position: relative; background: var(--panel); border: 1px solid var(--line); padding: 1.8rem; display: flex; flex-direction: column; gap: 1.4rem; }
 .profile-top { display: flex; gap: 1.1rem; align-items: center; }
-.profile-top img { width: 88px; height: 88px; object-fit: cover; border: 1px solid var(--line-strong); filter: grayscale(.3); }
+.profile-top img { width: 88px; height: 88px; object-fit: cover; object-position: top center; border: 1px solid var(--line-strong); filter: grayscale(.3); }
 .profile-top h3 { font-size: 1.4rem; color: #fff; }
 .profile-top p { font-size: .78rem; }
 .profile-facts { display: grid; gap: .75rem; }

@@ -12,7 +12,7 @@ A static portfolio with a hacker-terminal look and no dependencies. It's plain H
 | `portfolio.css` | Theme, layout, animations, responsive rules |
 | `portfolio.js` | Boot loader, particles, cursor, typing, terminal emulator, Snake, contact form |
 | `*.webp` / `*.png` / `*.jpeg` | Project previews and profile photo |
-| `Mithlesh_Resume.pdf` | Resume (used by the "Download Resume" button and the `resume` terminal command) |
+| `Mithlesh_Rana_Resume.pdf` | Resume (used by the "Download Resume" button and the `resume` terminal command) |
 | `.github/workflows/static.yml` | GitHub Pages deployment on push to `main` |
 
 ## Run locally

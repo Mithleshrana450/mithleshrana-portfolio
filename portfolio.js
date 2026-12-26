@@ -413,12 +413,12 @@
                 'or use the form → <span class="ps">goto contact</span>'
             ].join('\n'),
             socials: () => CMDS.contact(),
-            resume: () => { const a = document.createElement('a'); a.href = 'Mithlesh_Resume.pdf'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); return '[+] downloading Mithlesh_Resume.pdf ...'; },
-            ls: () => Object.keys(FILES).join('   ') + '   Mithlesh_Resume.pdf',
+            resume: () => { const a = document.createElement('a'); a.href = 'Mithlesh_Rana_Resume.pdf'; a.download = ''; document.body.appendChild(a); a.click(); a.remove(); return '[+] downloading Mithlesh_Rana_Resume.pdf ...'; },
+            ls: () => Object.keys(FILES).join('   ') + '   Mithlesh_Rana_Resume.pdf',
             cat: (args) => {
                 const f = args[0];
                 if (!f) return 'usage: cat &lt;file&gt;';
-                if (f === 'Mithlesh_Resume.pdf') return 'binary file — try <span class="ps">resume</span>';
+                if (f === 'Mithlesh_Rana_Resume.pdf') return 'binary file — try <span class="ps">resume</span>';
                 return FILES[f] ? esc(FILES[f]) : `cat: ${esc(f)}: No such file or directory`;
             },
             pwd: () => '/home/guest',
